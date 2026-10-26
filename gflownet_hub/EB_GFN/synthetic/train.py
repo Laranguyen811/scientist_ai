@@ -16,7 +16,7 @@ from gflownet import get_GFlowNet
 sys.path.append("./EB_GFN/synthetic")
 from synthetic.synthetic_utils import plot_heat, plot_samples,\
     float2bin, bin2float, get_binmap, get_true_samples, get_ebm_samples, EnergyModel
-from synthetic.synthetic_data import inf_train_gen, OnlineToyDataset
+from synthetic.synthetic_data import OnlineToyDatasetIterator, OnlineToyDataset
 
 
 def makedirs(path):
@@ -84,7 +84,43 @@ if __name__ == "__main__":
     discrete_dim = 32
     bm, inv_bm = get_binmap(discrete_dim, 'gray')
 
-    db = OnlineToyDataset(args.data, discrete_dim)
+    def inf_train_gen(data: str = args.data, rng=np.random.RandomState(0), batch_size=200):
+        '''
+        Generate an infinite batch of training data for the specified dataset.
+
+        Args:
+            data (str): The name of the dataset to generate (default is args.data)
+            rng (np.random.RandomState, optional): Random number generator (default is np.random.RandomState(0))
+            batch_size (int, optional): The number of samples in each batch (default is 200)
+
+        Returns:
+            np.ndarray: A batch of data
+        >>> Example:
+            >>> batch = inf_train_gen(data="swissroll", rng=np.random.RandomState(1), batch_size=5)
+            >>> print(batch)
+            >>> batch.shape
+            (5, 2)
+        '''
+        if data == "swissroll":
+            return OnlineToyDatasetIterator.inf_train_gen_swissroll(data=data, rng=rng, batch_size=batch_size)
+        elif data == "circles":
+            return OnlineToyDatasetIterator.inf_train_gen_circles(data=data, rng=rng, batch_size=batch_size)
+        elif data == "moons":
+            return OnlineToyDatasetIterator.inf_train_gen_moons(data=data, rng=rng, batch_size=batch_size)
+        elif data == "8gaussians":
+            return OnlineToyDatasetIterator.inf_train_gen_8gaussians(data=data, rng=rng, batch_size=batch_size)
+        elif data == "pinwheel":
+            return OnlineToyDatasetIterator.inf_train_gen_pinwheel(data=data, rng=rng, batch_size=batch_size)
+        elif data == "2spirals":
+            return OnlineToyDatasetIterator.inf_train_gen_2spirals(data=data, rng=rng, batch_size=batch_size)
+        elif data == "checkerboard":
+            return OnlineToyDatasetIterator.inf_train_gen_checkerboard(data=data, rng=rng, batch_size=batch_size)
+        
+        else:
+            raise NotImplementedError
+    inf_train_gen_data = inf_train_gen(data=args.data, rng=np.random.RandomState(0), batch_size=args.batch_size)
+
+    db = OnlineToyDataset(args.data, discrete_dim, inf_train_gen_data=inf_train_gen_data)
     if not hasattr(args, "int_scale"):
         int_scale = db.int_scale
     else:

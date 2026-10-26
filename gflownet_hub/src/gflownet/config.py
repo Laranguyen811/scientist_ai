@@ -3,12 +3,12 @@ from typing import Optional
 
 from omegaconf import MISSING
 
-from gflownet.algo.config import AlgoConfig
-from gflownet.data.config import ReplayConfig
-from gflownet.models.config import ModelConfig
-from gflownet.tasks.config import TasksConfig
-from gflownet.utils.config import ConditionalsConfig
-from gflownet.utils.misc import StrictDataClass
+from src.gflownet.algo.config import AlgoConfig
+from src.gflownet.data.config import ReplayConfig
+from src.gflownet.models.config import ModelConfig
+from src.gflownet.tasks.config import TasksConfig
+from src.gflownet.utils.config import ConditionalsConfig
+from src.gflownet.utils.misc import StrictDataClass
 
 
 @dataclass

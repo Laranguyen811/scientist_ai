@@ -327,7 +327,7 @@ class MMD():
         k = k.view(x.shape[0], -1)
         return k
 
-    def MMD(self, 
+    def mmd(self, 
             x: torch.Tensor, 
             y: torch.Tensor,
             gamma: float,
@@ -349,7 +349,7 @@ class MMD():
         Returns:
             mmd: a float representing the MMD between the two sets of vectors
         >>> Example:
-            >>> MMD(torch.tensor([[0.5, 1.0], [1.0, 0.5]]), torch.tensor([[0.5, 1.0], [1.0, 1.0]]), 1.0, torch.tensor([[1.0, 0.3679], [0.3679, 0.3679]]), torch.tensor([[1.0, 0.3679], [0.3679, 0.3679]]), torch.tensor([[1.0, 0.3679], [0.3679, 0.3679]]), torch.tensor([[0.0, 1.0], [1.0, 0.0]]))
+            >>> mmd(torch.tensor([[0.5, 1.0], [1.0, 0.5]]), torch.tensor([[0.5, 1.0], [1.0, 1.0]]), 1.0, torch.tensor([[1.0, 0.3679], [0.3679, 0.3679]]), torch.tensor([[1.0, 0.3679], [0.3679, 0.3679]]), torch.tensor([[1.0, 0.3679], [0.3679, 0.3679]]), torch.tensor([[0.0, 1.0], [1.0, 0.0]]))
             0.1353
         '''
         y = y.detach()
