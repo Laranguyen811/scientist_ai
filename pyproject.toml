@@ -5,4 +5,4 @@ notify_on_failure = true
 runner = "pytest"
 patterns = ["*.py"]
 [tool.pytest.ini_options]
-testpaths = ["C:\\Users\\User\\Documents\\AI\\Scientist AI\\gflownet_hub\\tests"]
+testpaths = TEST_PATH
