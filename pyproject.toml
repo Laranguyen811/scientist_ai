@@ -5,4 +5,4 @@ notify_on_failure = true
 runner = "pytest"
 patterns = ["*.py"]
 [tool.pytest.ini_options]
-testpaths = TEST_PATH
+testpaths = ["gflownet_hub/tests"]
