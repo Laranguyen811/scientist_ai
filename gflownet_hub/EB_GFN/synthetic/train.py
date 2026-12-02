@@ -9,6 +9,7 @@ import random
 import ipdb, pdb
 from tqdm import tqdm
 import argparse
+from typing import Any, Tuple
 
 sys.path.append("./EB_GFN")
 from gflownet import get_GFlowNet
@@ -20,6 +21,15 @@ from synthetic.synthetic_data import OnlineToyDatasetIterator, OnlineToyDataset
 
 
 def makedirs(path):
+    '''
+    Creates directories using a specific path.
+    Args:
+        path(str): A string of specific path to create a directory 
+    Returns:
+        None
+    >>> Example:
+        >>> makedirs("test_dir")
+    '''
     if not os.path.exists(path):
         print('creating dir: {}'.format(path))
         os.makedirs(path)
@@ -121,6 +131,22 @@ if __name__ == "__main__":
     inf_train_gen_data = inf_train_gen(data=args.data, rng=np.random.RandomState(0), batch_size=args.batch_size)
 
     db = OnlineToyDataset(args.data, discrete_dim, inf_train_gen_data=inf_train_gen_data)
+
+def get_scale(args: Any, db: Any)-> Tuple[int, float]:
+    '''
+        
+    Returns the integer scale and plot size for the dataset.
+    Args:
+        args: The command-line arguments containing int_scale and plot_size.
+        db: The dataset object containing default int_scale and f_scale.
+
+    Returns:
+        Tuple[int, float]: The integer scale and plot size for the dataset.
+    >>> Example:
+        >>> int_scale, plot_size = get_scale(args, db)
+        >>> print(int_scale, plot_size)
+        4 4.1
+    '''
     if not hasattr(args, "int_scale"):
         int_scale = db.int_scale
     else:
@@ -131,16 +157,71 @@ if __name__ == "__main__":
         db.f_scale = args.plot_size
         plot_size = args.plot_size
     # plot_size = 4.1
+    return int_scale, plot_size
 
+def get_batch_size(args: Any, discrete_dim: int) -> int:
+    '''
+    Returns the batch size adjusted for dataset-specific multiples.
+    Args:
+        args: The command-line arguments containing batch_size and data.
+        discrete_dim: The dimensionality of the discrete data.
+
+    Returns:
+        int: The adjusted batch size.
+    >>> Example:
+        >>> batch_size = get_batch_size(args, discrete_dim)
+        >>> print(batch_size)
+        10
+    '''
     batch_size = args.batch_size
     multiples = {'pinwheel': 5, '2spirals': 2}
     batch_size = batch_size - batch_size % multiples.get(args.data, 1)
+    return batch_size
 
     ############## EBM model
+
+def init_energy_model(discrete_dim: int, device: torch.device, args: Any) -> Tuple[Any, Any]:
+    '''
+    Initialises the energy model and its optimizer.
+
+    Args:
+        discrete_dim: The dimensionality of the discrete data.
+        device: The device to which the model should be moved.
+        args: The command-line arguments containing the learning rate.
+
+    Returns:
+        Tuple[Any, Any]: The energy model and its optimizer.
+    >>> Example:
+        >>> energy_model, optimizer = init_energy_model(discrete_dim, device, args)
+        >>> print(energy_model, optimizer)
+        <BLANKLINE>
+    '''
     energy_model = EnergyModel(discrete_dim, 256).to(device)
     optimizer = torch.optim.Adam(energy_model.parameters(), lr=args.lr)
+    return energy_model, optimizer
 
     ############## GFN
+
+def init_gfn(discrete_dim: int, device: torch.device, args: Any, energy_model: Any, db: Any, batch_size: int, bm: Any, int_scale: int) -> None:
+    '''
+    Initialises the GFlowNet model.
+
+    Args:
+        discrete_dim: The dimensionality of the discrete data.
+        device: The device to which the model should be moved.
+        args: The command-line arguments containing the model type and other hyperparameters.
+        energy_model: The energy model used for scoring.
+        db: The dataset object.
+        batch_size: The batch size for training.
+        bm: The base measure for sampling.
+        int_scale: The integer scale for the dataset.
+
+    Returns:
+        None
+    >>> Example:
+        >>> init_gfn(discrete_dim, device, args, energy_model, db, batch_size, bm, int_scale)
+        >>> print("GFN initialized")
+    '''
     xdim = discrete_dim
     assert args.gmodel == "mlp"
     gfn = get_GFlowNet(args.type, xdim, args, device)
@@ -148,6 +229,39 @@ if __name__ == "__main__":
     energy_model.to(device)
     print("model: {:}".format(energy_model))
 
+def train_gfn(args: Any,
+              batch_size: int, 
+              bm: Any, 
+              discrete_dim: int, 
+              device: torch.device, 
+              db: Any,
+              energy_model: Any, 
+              gfn: Any, 
+              int_scale: int, 
+              optimizer: Any,
+              xdim: int,
+              ) -> None:
+    '''
+    Trains the GFlowNet model.
+
+    Args:
+        discrete_dim: The dimensionality of the discrete data.
+        device: The device to which the model should be moved.
+        args: The command-line arguments containing the training hyperparameters.
+        energy_model: The energy model used for scoring.
+        db: The dataset object.
+        batch_size: The batch size for training.
+        bm: The base measure for sampling.
+        int_scale: The integer scale for the dataset.
+        optimizer: The optimizer for the energy model.
+
+    Returns:
+        None
+
+    >>> Example:
+        >>> train_gfn(discrete_dim, device, args, energy_model, db, batch_size, bm, int_scale, optimizer)
+        >>> print("GFN training started")
+    '''
     itr = 0
     best_val_ll = -np.inf
     best_itr = -1

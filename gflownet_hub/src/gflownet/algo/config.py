@@ -2,7 +2,7 @@ from dataclasses import dataclass, field
 from enum import IntEnum
 from typing import Optional
 
-from gflownet.utils.misc import StrictDataClass
+from src.gflownet.utils.misc import StrictDataClass
 
 
 class Backward(IntEnum):
