@@ -6,15 +6,15 @@ import torch
 import torch.nn as nn
 from torch import Tensor
 
-from gflownet.envs.graph_building_env import (
+from src.gflownet.envs.graph_building_env import (
     Graph,
     GraphAction,
     GraphActionCategorical,
     GraphActionType,
     action_type_to_mask,
 )
-from gflownet.models.graph_transformer import GraphTransformerGFN
-from gflownet.utils.misc import get_worker_device, get_worker_rng
+from src.gflownet.models.graph_transformer import GraphTransformerGFN
+from src.gflownet.utils.misc import get_worker_device, get_worker_rng
 
 
 def relabel(g: Graph, ga: GraphAction):

@@ -7,7 +7,7 @@ from rdkit.Chem.rdchem import BondType
 import sys, os
 
 from src.gflownet.algo.trajectory_balance import TrajectoryBalance
-from gflownet.config import Config
+from src.gflownet.config import Config
 from src.gflownet.envs.frag_mol_env import FragMolBuildingEnvContext
 from src.gflownet.envs.graph_building_env import (
     ActionIndex,

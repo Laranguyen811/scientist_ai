@@ -1,7 +1,7 @@
 from dataclasses import dataclass
 from typing import Optional
 
-from gflownet.utils.misc import StrictDataClass
+from src.gflownet.utils.misc import StrictDataClass
 
 
 @dataclass
