@@ -5,12 +5,12 @@ import torch
 from torch import Tensor
 
 from gflownet import GFNTask, LogScalar, ObjectProperties
-from gflownet.config import Config, init_empty
-from gflownet.envs.seq_building_env import AutoregressiveSeqBuildingContext, SeqBuildingEnv
-from gflownet.models.seq_transformer import SeqTransformerGFN
-from gflownet.online_trainer import StandardOnlineTrainer
-from gflownet.utils.conditioning import TemperatureConditional
-from gflownet.utils.transforms import to_logreward
+from src.gflownet.config import Config, init_empty
+from src.gflownet.envs.seq_building_env import AutoregressiveSeqBuildingContext, SeqBuildingEnv
+from src.gflownet.models.seq_transformer import SeqTransformerGFN
+from src.gflownet.online_trainer import StandardOnlineTrainer
+from src.gflownet.utils.conditioning import TemperatureConditional
+from src.gflownet.utils.transforms import to_logreward
 
 
 class ToySeqTask(GFNTask):

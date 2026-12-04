@@ -7,12 +7,12 @@ import torch
 from omegaconf import OmegaConf
 from torch import Tensor
 
-from gflownet.algo.advantage_actor_critic import A2C
-from gflownet.algo.flow_matching import FlowMatching
-from gflownet.algo.soft_q_learning import SoftQLearning
-from gflownet.algo.trajectory_balance import TrajectoryBalance
-from gflownet.data.replay_buffer import ReplayBuffer
-from gflownet.models.graph_transformer import GraphTransformerGFN
+from src.gflownet.algo.advantage_actor_critic import A2C
+from src.gflownet.algo.flow_matching import FlowMatching
+from src.gflownet.algo.soft_q_learning import SoftQLearning
+from src.gflownet.algo.trajectory_balance import TrajectoryBalance
+from src.gflownet.data.replay_buffer import ReplayBuffer
+from src.gflownet.models.graph_transformer import GraphTransformerGFN
 
 from .trainer import GFNTrainer
 

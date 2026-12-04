@@ -240,7 +240,7 @@ def train_gfn(args: Any,
               int_scale: int, 
               optimizer: Any,
               xdim: int,
-              ) -> None:
+              ) -> Tuple[Any, Any]:
     '''
     Trains the GFlowNet model.
 
@@ -256,11 +256,13 @@ def train_gfn(args: Any,
         optimizer: The optimizer for the energy model.
 
     Returns:
-        None
+        Tuple[Any, Any]: The training loss and the training logZ.
 
     >>> Example:
-        >>> train_gfn(discrete_dim, device, args, energy_model, db, batch_size, bm, int_scale, optimizer)
-        >>> print("GFN training started")
+        >>> train_gfn(args, batch_size, bm, discrete_dim, device, db, energy_model, gfn, int_scale, optimizer, xdim)
+        >>> train_loss, train_logZ = train_gfn(args, batch_size, bm, discrete_dim, device, db, energy_model, gfn, int_scale, optimizer, xdim)
+        [train_loss, train_logZ]
+
     '''
     itr = 0
     best_val_ll = -np.inf
@@ -287,7 +289,6 @@ def train_gfn(args: Any,
                 K = args.K
             else:
                 raise ValueError
-
             gfn.model.eval()
             x_fake, delta_logp_traj = gfn.backforth_sample(x, K)
 
@@ -355,3 +356,4 @@ def train_gfn(args: Any,
         itr += 1
         if itr > args.n_iters:
             quit(0)
+    return train_loss, train_logZ

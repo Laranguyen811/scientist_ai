@@ -5,10 +5,10 @@ from typing import Optional
 import torch
 import torch.nn as nn
 
-from gflownet.config import Config
-from gflownet.envs.graph_building_env import GraphActionCategorical, GraphBuildingEnvContext
-from gflownet.envs.seq_building_env import SeqBatch
-from gflownet.models.config import SeqPosEnc
+from src.gflownet.config import Config
+from src.gflownet.envs.graph_building_env import GraphActionCategorical, GraphBuildingEnvContext
+from src.gflownet.envs.seq_building_env import SeqBatch
+from src.gflownet.models.config import SeqPosEnc
 
 
 class MLPWithDropout(nn.Module):

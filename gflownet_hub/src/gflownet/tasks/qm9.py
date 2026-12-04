@@ -8,15 +8,15 @@ from rdkit.Chem.rdchem import Mol as RDMol
 from torch import Tensor
 from torch.utils.data import Dataset
 
-import gflownet.models.mxmnet as mxmnet
+import src.gflownet.models.mxmnet as mxmnet
 from gflownet import GFNTask, LogScalar, ObjectProperties
-from gflownet.config import Config, init_empty
-from gflownet.data.qm9 import QM9Dataset
-from gflownet.envs.mol_building_env import MolBuildingEnvContext
-from gflownet.online_trainer import StandardOnlineTrainer
-from gflownet.utils.conditioning import TemperatureConditional
-from gflownet.utils.misc import get_worker_device
-from gflownet.utils.transforms import to_logreward
+from src.gflownet.config import Config, init_empty
+from src.gflownet.data.qm9 import QM9Dataset
+from src.gflownet.envs.mol_building_env import MolBuildingEnvContext
+from src.gflownet.online_trainer import StandardOnlineTrainer
+from src.gflownet.utils.conditioning import TemperatureConditional
+from src.gflownet.utils.misc import get_worker_device
+from src.gflownet.utils.transforms import to_logreward
 
 
 class QM9GapTask(GFNTask):

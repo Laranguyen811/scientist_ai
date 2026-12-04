@@ -11,18 +11,18 @@ from torch import Tensor
 from torch.utils.data import DataLoader
 
 from gflownet import LogScalar, ObjectProperties
-from gflownet.algo.envelope_q_learning import EnvelopeQLearning, GraphTransformerFragEnvelopeQL
-from gflownet.algo.multiobjective_reinforce import MultiObjectiveReinforce
-from gflownet.config import Config, init_empty
-from gflownet.data.data_source import DataSource
-from gflownet.envs.frag_mol_env import FragMolBuildingEnvContext
-from gflownet.models import bengio2021flow
-from gflownet.tasks.seh_frag import SEHFragTrainer, SEHTask
-from gflownet.utils import metrics, sascore
-from gflownet.utils.conditioning import FocusRegionConditional, MultiObjectiveWeightedPreferences
-from gflownet.utils.multiobjective_hooks import MultiObjectiveStatsHook, TopKHook
-from gflownet.utils.sqlite_log import SQLiteLogHook
-from gflownet.utils.transforms import to_logreward
+from src.gflownet.algo.envelope_q_learning import EnvelopeQLearning, GraphTransformerFragEnvelopeQL
+from src.gflownet.algo.multiobjective_reinforce import MultiObjectiveReinforce
+from src.gflownet.config import Config, init_empty
+from src.gflownet.data.data_source import DataSource
+from src.gflownet.envs.frag_mol_env import FragMolBuildingEnvContext
+from src.gflownet.models import bengio2021flow
+from src.gflownet.tasks.seh_frag import SEHFragTrainer, SEHTask
+from src.gflownet.utils import metrics, sascore
+from src.gflownet.utils.conditioning import FocusRegionConditional, MultiObjectiveWeightedPreferences
+from src.gflownet.utils.multiobjective_hooks import MultiObjectiveStatsHook, TopKHook
+from src.gflownet.utils.sqlite_log import SQLiteLogHook
+from src.gflownet.utils.transforms import to_logreward
 
 
 def safe(f, x, default):

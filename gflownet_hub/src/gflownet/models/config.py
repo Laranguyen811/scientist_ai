@@ -1,7 +1,7 @@
 from dataclasses import dataclass, field
 from enum import Enum
 
-from gflownet.utils.misc import StrictDataClass
+from src.gflownet.utils.misc import StrictDataClass
 
 
 @dataclass

@@ -7,9 +7,9 @@ from rdkit.Chem.rdchem import Mol as RDMol
 from torch import Tensor
 
 from gflownet import GFNTask, LogScalar, ObjectProperties
-from gflownet.config import Config, init_empty
-from gflownet.envs.mol_building_env import MolBuildingEnvContext
-from gflownet.online_trainer import StandardOnlineTrainer
+from src.gflownet.config import Config, init_empty
+from src.gflownet.envs.mol_building_env import MolBuildingEnvContext
+from src.gflownet.online_trainer import StandardOnlineTrainer
 
 
 class MakeRingsTask(GFNTask):

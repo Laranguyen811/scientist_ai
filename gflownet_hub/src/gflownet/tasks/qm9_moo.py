@@ -11,19 +11,19 @@ from torch.utils.data import DataLoader, Dataset
 
 import gflownet.models.mxmnet as mxmnet
 from gflownet import LogScalar, ObjectProperties
-from gflownet.algo.envelope_q_learning import EnvelopeQLearning, GraphTransformerFragEnvelopeQL
-from gflownet.algo.multiobjective_reinforce import MultiObjectiveReinforce
-from gflownet.config import Config
-from gflownet.data.data_source import DataSource
-from gflownet.data.qm9 import QM9Dataset
-from gflownet.envs.mol_building_env import MolBuildingEnvContext
-from gflownet.tasks.qm9 import QM9GapTask, QM9GapTrainer
-from gflownet.tasks.seh_frag_moo import RepeatedCondInfoDataset, aux_tasks
-from gflownet.utils import metrics
-from gflownet.utils.conditioning import FocusRegionConditional, MultiObjectiveWeightedPreferences
-from gflownet.utils.multiobjective_hooks import MultiObjectiveStatsHook, TopKHook
-from gflownet.utils.sqlite_log import SQLiteLogHook
-from gflownet.utils.transforms import to_logreward
+from src.gflownet.algo.envelope_q_learning import EnvelopeQLearning, GraphTransformerFragEnvelopeQL
+from src.gflownet.algo.multiobjective_reinforce import MultiObjectiveReinforce
+from src.gflownet.config import Config
+from src.gflownet.data.data_source import DataSource
+from src.gflownet.data.qm9 import QM9Dataset
+from src.gflownet.envs.mol_building_env import MolBuildingEnvContext
+from src.gflownet.tasks.qm9 import QM9GapTask, QM9GapTrainer
+from src.gflownet.tasks.seh_frag_moo import RepeatedCondInfoDataset, aux_tasks
+from src.gflownet.utils import metrics
+from src.gflownet.utils.conditioning import FocusRegionConditional, MultiObjectiveWeightedPreferences
+from src.gflownet.utils.multiobjective_hooks import MultiObjectiveStatsHook, TopKHook
+from src.gflownet.utils.sqlite_log import SQLiteLogHook
+from src.gflownet.utils.transforms import to_logreward
 
 
 class QM9GapMOOTask(QM9GapTask):

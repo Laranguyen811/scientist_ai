@@ -8,8 +8,8 @@ import torch_geometric.nn as gnn
 from torch import Tensor
 from torch_geometric.utils import add_self_loops
 
-from gflownet.config import Config
-from gflownet.envs.graph_building_env import GraphActionCategorical, GraphActionType, action_type_to_mask
+from src.gflownet.config import Config
+from src.gflownet.envs.graph_building_env import GraphActionCategorical, GraphActionType, action_type_to_mask
 
 
 def mlp(n_in, n_hid, n_out, n_layer, act=nn.LeakyReLU):

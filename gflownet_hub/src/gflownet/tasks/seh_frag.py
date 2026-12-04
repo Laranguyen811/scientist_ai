@@ -11,13 +11,13 @@ from torch.utils.data import Dataset
 from torch_geometric.data import Data
 
 from gflownet import GFNTask, LogScalar, ObjectProperties
-from gflownet.config import Config, init_empty
-from gflownet.envs.frag_mol_env import FragMolBuildingEnvContext, Graph
-from gflownet.models import bengio2021flow
-from gflownet.online_trainer import StandardOnlineTrainer
-from gflownet.utils.conditioning import TemperatureConditional
-from gflownet.utils.misc import get_worker_device
-from gflownet.utils.transforms import to_logreward
+from src.gflownet.config import Config, init_empty
+from src.gflownet.envs.frag_mol_env import FragMolBuildingEnvContext, Graph
+from src.gflownet.models import bengio2021flow
+from src.gflownet.online_trainer import StandardOnlineTrainer
+from src.gflownet.utils.conditioning import TemperatureConditional
+from src.gflownet.utils.misc import get_worker_device
+from src.gflownet.utils.transforms import to_logreward
 
 
 class SEHTask(GFNTask):
