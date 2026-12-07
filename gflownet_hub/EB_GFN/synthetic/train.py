@@ -1,5 +1,5 @@
 import numpy as np
-import torch
+import torch as T
 import torch.nn as nn
 import torchvision
 import os, sys
@@ -37,7 +37,7 @@ def makedirs(path):
         print(path, "already exist!")
 
 
-unif_dist = torch.distributions.Bernoulli(probs=0.5)
+unif_dist = T.distributions.Bernoulli(probs=0.5)
 if __name__ == "__main__":
     parser = argparse.ArgumentParser()
     parser.add_argument("--device", "--d", default=0, type=int)
@@ -82,7 +82,7 @@ if __name__ == "__main__":
     args = parser.parse_args()
 
     os.environ['CUDA_VISIBLE_DEVICES'] = "{:}".format(args.device)
-    device = torch.device("cpu") if args.device < 0 else torch.device("cuda")
+    device = T.device("cpu") if args.device < 0 else T.device("cuda")
 
     args.save_dir = os.path.join(args.save_dir, "test")
     makedirs(args.save_dir)
@@ -180,7 +180,7 @@ def get_batch_size(args: Any, discrete_dim: int) -> int:
 
     ############## EBM model
 
-def init_energy_model(discrete_dim: int, device: torch.device, args: Any) -> Tuple[Any, Any]:
+def init_energy_model(discrete_dim: int, device: T.device, args: Any) -> Tuple[Any, Any]:
     '''
     Initialises the energy model and its optimizer.
 
@@ -197,12 +197,19 @@ def init_energy_model(discrete_dim: int, device: torch.device, args: Any) -> Tup
         <BLANKLINE>
     '''
     energy_model = EnergyModel(discrete_dim, 256).to(device)
-    optimizer = torch.optim.Adam(energy_model.parameters(), lr=args.lr)
+    optimizer = T.optim.Adam(energy_model.parameters(), lr=args.lr)
     return energy_model, optimizer
 
     ############## GFN
 
-def init_gfn(discrete_dim: int, device: torch.device, args: Any, energy_model: Any, db: Any, batch_size: int, bm: Any, int_scale: int) -> None:
+def init_gfn(discrete_dim: int, 
+             device: T.device, 
+             args: Any, 
+             energy_model: Any, 
+             db: Any, 
+             batch_size: int, 
+             bm: Any, 
+             int_scale: int) -> None:
     '''
     Initialises the GFlowNet model.
 
@@ -233,12 +240,13 @@ def train_gfn(args: Any,
               batch_size: int, 
               bm: Any, 
               discrete_dim: int, 
-              device: torch.device, 
+              device: T.device, 
               db: Any,
               energy_model: Any, 
               gfn: Any, 
               int_scale: int, 
               optimizer: Any,
+              plot_size: int,
               xdim: int,
               ) -> Tuple[Any, Any]:
     '''
@@ -296,14 +304,64 @@ def train_gfn(args: Any,
             if args.with_mh:
                 # MH step, calculate log p(x') - log p(x)
                 lp_update = energy_model(x_fake).squeeze() - energy_model(x).squeeze()
-                update_dist = torch.distributions.Bernoulli(logits=lp_update + delta_logp_traj)
+                update_dist = T.distributions.Bernoulli(
+                    logits=lp_update + delta_logp_traj)
                 updates = update_dist.sample()
-                x_fake = x_fake * updates[:, None] + x * (1. - updates[:, None])
+                x_fake = (x_fake * updates[:, None] 
+                          + x * (1. - updates[:, None]))
                 update_success_rate = updates.mean().item()
 
         else:
             x_fake = gfn.sample(batch_size)
 
+def train_ebm(args: Any, 
+              batch_size: int, 
+              bm: int, 
+              discrete_dim: int, 
+              device: T.device, 
+              db: Any, 
+              energy_model:nn.Module, 
+              gfn:Any, 
+              int_scale: int, 
+              inv_bm: Any,
+              itr: int, 
+              lr: float,
+              optimizer: T.optim.Optimizer, 
+              xdim: int, 
+              plot_size: int, 
+              update_success_rate: float,
+              x: T.Tensor, 
+              x_fake: T.Tensor)-> Tuple[T.Tensor, T.Tensor]:
+        '''
+        Trains the energy-based model (EBM) using the provided data and GFlowNet samples.
+        Args:
+            args(Any): Command-line arguments containing training configurations.
+            batch_size(int): The batch size for training.
+            bm(int): The number of bits for the discrete representation.
+            discrete_dim(int): The dimensionality of the discrete space.
+            device(T.device): The device to run the computations on.
+            db(Any): The dataset object.
+            energy_model(nn.Module): The energy-based model to be trained.
+            gfn(Any): The GFlowNet model used for sampling.
+            int_scale(int): The integer scaling factor for the discrete representation.
+            inv_bm(Any): The inverse of the bit matrix used for conversion.
+            itr(int): The current training iteration.
+            lr(float): The learning rate for the optimizer.
+            optimizer(T.optim.Optimizer): The optimizer for updating the energy model.
+            xdim(int): The dimensionality of the input space.
+            plot_size(int): The size of the plots for visualization.
+            update_success_rate(float): The success rate of the MH updates.
+            x(T.Tensor): A batch of real samples.
+            x_fake(T.Tensor): A batch of fake samples generated by the GFlowNet.
+
+        Returns:
+            Tuple[T.Tensor, T.Tensor]: A tuple containing the training loss and the log partition function estimate.
+        >>> Example:
+            >>> train_ebm(args, batch_size, bm, discrete_dim, device, db, energy_model, gfn, int_scale, inv_bm, itr, lr, optimizer, xdim, plot_size, update_success_rate, x, x_fake)
+            >>> loss, logZ = train_ebm(args, batch_size, bm, discrete_dim, device, db, energy_model, gfn, int_scale, inv_bm, itr, lr, optimizer, xdim, plot_size, update_success_rate, x, x_fake)
+            >>> print(loss, logZ)
+            [loss, logZ]
+        '''
 
         if itr % args.ebm_every == 0:
             st = time.time() - st
@@ -331,6 +389,19 @@ def train_gfn(args: Any,
             plot_heat(energy_model, bm, plot_size, device, int_scale, discrete_dim,
                       out_file=os.path.join(args.save_dir, f'heat_{itr}.pdf'))
 
+        return loss, logp_real.mean() - logp_fake.mean()
+
+
+def plot_sample_gfn(gfn: Any, 
+               db: Any, 
+               bm: Any, 
+               int_scale: float, 
+               inv_bm: float, 
+               discrete_dim: int, 
+               device: Any, 
+               plot_size: int, 
+               itr: int) -> None:
+        if itr % args.eval_every == 0:
             # samples of gfn
             gfn_samples = gfn.sample(4000).detach()
             gfn_samp_float = bin2float(gfn_samples.data.cpu().numpy().astype(int), inv_bm, int_scale, discrete_dim)
@@ -338,6 +409,15 @@ def train_gfn(args: Any,
             plot_samples(gfn_samp_float, os.path.join(folder, f'gfn_samples_{itr}.pdf'), lim=plot_size)
 
 
+def plot_gfn_ll(gfn: Any, 
+                db: Any, 
+                bm: Any, 
+                int_scale: float, 
+                inv_bm: float, 
+                discrete_dim: int, 
+                device: Any, 
+                itr: int) -> None:
+        if itr % args.eval_every == 0:
             # GFN LL
             gfn.model.eval()
             logps = []
@@ -347,13 +427,31 @@ def train_gfn(args: Any,
                 pos_samples_bs = get_true_samples(db, 1000, bm, int_scale, discrete_dim).to(device)
                 logp = gfn.cal_logp(pos_samples_bs, 20)
                 logps.append(logp.reshape(-1))
-                pbar.set_postfix({"logp": f"{torch.cat(logps).mean().item():.2f}"})
-            gfn_test_ll = torch.cat(logps).mean()
+                pbar.set_postfix({"logp": f"{T.cat(logps).mean().item():.2f}"})
+            gfn_test_ll = T.cat(logps).mean()
 
             print(f"Test NLL ({itr}): GFN: {-gfn_test_ll.item():.3f}")
 
-
-        itr += 1
-        if itr > args.n_iters:
-            quit(0)
+def iterate_training(itr: int, 
+                     args: Any, 
+                     train_loss: Any,
+                     train_logZ: Any) -> Tuple[T.Tensor, T.Tensor]:
+    '''
+    Iterate the training process by updating the iteration counter.
+    If the maximum number of iterations is reached, the program will quit.
+    Args:
+        itr (int): Current iteration number.
+        args (Any): Arguments containing training configurations.
+        train_loss (Any): Current training loss.
+        train_logZ (Any): Current training logZ.
+    Returns:
+        Tuple[T.Tensor, T.Tensor]: Updated training loss and logZ.
+    >>> Example:
+        >>> iterate_training(itr=0, args=args, train_loss=T.tensor(0.0), train_logZ=T.tensor(0.0))
+        >>> # Example output
+        [(T.tensor(0.0), T.tensor(0.0))]
+    '''
+    itr += 1
+    if itr > args.n_iters:
+        quit(0)
     return train_loss, train_logZ
