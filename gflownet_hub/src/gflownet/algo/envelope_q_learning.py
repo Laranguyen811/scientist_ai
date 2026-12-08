@@ -5,16 +5,16 @@ import torch_geometric.data as gd
 from torch import Tensor
 from torch_scatter import scatter
 
-from gflownet.config import Config
-from gflownet.envs.graph_building_env import (
+from src.gflownet.config import Config
+from src.gflownet.envs.graph_building_env import (
     GraphActionCategorical,
     GraphBuildingEnv,
     GraphBuildingEnvContext,
     generate_forward_trajectory,
 )
-from gflownet.models.graph_transformer import GraphTransformer, mlp
-from gflownet.trainer import GFNTask
-from gflownet.utils.misc import get_worker_device
+from src.gflownet.models.graph_transformer import GraphTransformer, mlp
+from src.gflownet.trainer import GFNTask
+from src.gflownet.utils.misc import get_worker_device
 
 from .graph_sampling import GraphSampler
 

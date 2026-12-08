@@ -9,7 +9,7 @@ from torch import Tensor
 from torch.utils.data import Dataset
 
 import src.gflownet.models.mxmnet as mxmnet
-from gflownet import GFNTask, LogScalar, ObjectProperties
+from src.gflownet import GFNTask, LogScalar, ObjectProperties
 from src.gflownet.config import Config, init_empty
 from src.gflownet.data.qm9 import QM9Dataset
 from src.gflownet.envs.mol_building_env import MolBuildingEnvContext

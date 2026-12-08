@@ -10,7 +10,7 @@ from rdkit.Chem.rdchem import Mol as RDMol
 from torch import Tensor
 from torch.utils.data import DataLoader
 
-from gflownet import LogScalar, ObjectProperties
+from src.gflownet import LogScalar, ObjectProperties
 from src.gflownet.algo.envelope_q_learning import EnvelopeQLearning, GraphTransformerFragEnvelopeQL
 from src.gflownet.algo.multiobjective_reinforce import MultiObjectiveReinforce
 from src.gflownet.config import Config, init_empty

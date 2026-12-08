@@ -17,7 +17,7 @@ from rdkit import RDLogger
 from torch import Tensor
 from torch.utils.data import DataLoader, Dataset
 
-from gflownet import GFNAlgorithm, GFNTask
+from src.gflownet import GFNAlgorithm, GFNTask
 from src.gflownet.data.data_source import DataSource
 from src.gflownet.data.replay_buffer import ReplayBuffer
 from src.gflownet.envs.graph_building_env import GraphActionCategorical, GraphBuildingEnv, GraphBuildingEnvContext

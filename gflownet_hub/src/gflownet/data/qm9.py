@@ -8,7 +8,7 @@ import torch
 from rdkit.Chem import QED, Descriptors
 from torch.utils.data import Dataset
 
-from gflownet.utils import sascore
+from src.gflownet.utils import sascore
 
 
 class QM9Dataset(Dataset):

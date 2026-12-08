@@ -4,9 +4,9 @@ import torch.nn as nn
 import torch_geometric.data as gd
 from torch_scatter import scatter
 
-from gflownet.algo.trajectory_balance import TrajectoryBalance
-from gflownet.config import Config
-from gflownet.envs.graph_building_env import (
+from src.gflownet.algo.trajectory_balance import TrajectoryBalance
+from src.gflownet.config import Config
+from src.gflownet.envs.graph_building_env import (
     Graph,
     GraphAction,
     GraphActionType,

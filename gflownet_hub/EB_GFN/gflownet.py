@@ -10,7 +10,10 @@ import os
 import pathlib
 import shutil
 import time
-from typing import Any, Callable, Dict, List, Optional, Protocol, Tuple
+from typing import (Any, Callable, 
+                    Dict, List, 
+                    Optional, Protocol, 
+                    Tuple, bool)
 import torch as T
 import torch.nn as nn
 import torch.nn.functional as F
@@ -96,9 +99,9 @@ class GFlowNet_Randf_TB:
             self.optimizer = T.optim.SGD(param_list, momentum=args.momentum, weight_decay=args.gfn_weight_decay)
 
     def backward_sample(self, 
-                         x: torch.Tensor, 
+                         x: T.Tensor, 
                          K: int, 
-                         rand_coef: float = 0.) -> tuple[torch.Tensor]:
+                         rand_coef: float = 0.) -> tuple[T.Tensor]:
         '''
         Sample a trajectory of length K starting from x using random forward and backward transitions.
 
@@ -113,7 +116,7 @@ class GFlowNet_Randf_TB:
             >>> x = T.zeros(4, 5)  # batch_size=4, xdim=5
             >>> K = 3
             >>> rand_coef = 0.1
-            >>> gfn = GFlowNet(xdim=5, args=args, device=T.device('cpu'))
+            >>> gfn = GFlowNet_Randf_TB(xdim=5, args=args, device=T.device('cpu'))
             >>> x_new, logp_xprime2x = gfn.backward_sample(x, K, rand_coef)
             >>> print(x_new.shape, logp_xprime2x.shape)
             [torch.Size([4, 5]), torch.Size([4])]
@@ -747,7 +750,33 @@ class GFlowNet_LearnedPb_TB:
 
         return batch_logp.mean() - T.tensor(num).log()
 
-    def evaluate(self, loader, preprocess, num, use_tqdm=False):
+    def evaluate(self, loader: Any, 
+                 preprocess: Any, 
+                 num: int, 
+                 use_tqdm: bool = False)-> T.Tensor:
+        '''
+        Evaluate the model on the given data loader.
+
+        Args:
+            loader (Any): Data loader providing input data.
+            preprocess (Any): Preprocessing function to apply to the input data.
+            num (int): Number of samples to use for log probability estimation.
+            use_tqdm (bool, optional): Whether to display a progress bar. Defaults to False.
+
+        Returns:
+            T.Tensor: Mean log probability of the data.
+        
+        >>> Example:
+            >>> gfn = YourGFlowNetModel()
+            >>> loader = YourDataLoader()
+            >>> preprocess = lambda x: x  # Replace with your preprocessing function
+            >>> num = 3
+            >>> logp = gfn.evaluate(loader, preprocess, num)
+            >>> print(logp)
+            >>> logp.shape
+            torch.Size([])
+    
+        '''
         logps = []
         if use_tqdm:
             pbar = tqdm(loader)
@@ -766,9 +795,31 @@ class GFlowNet_LearnedPb_TB:
 
         return T.cat(logps).mean()
 
-    def train(self, batch_size: int, scorer: Any, silent: bool = False,
+    def train(self, batch_size: int, 
+              scorer: Any, 
+              silent: bool = False,
               data: Any = None, 
               back_ratio: float = 0.) -> Tuple[float, float]:
+        '''
+        Train the model for a specified number of steps.
+
+        Args:
+            batch_size (int): Size of each training batch.
+            scorer (Any): Scoring function for the model.
+            silent (bool, optional): Whether to suppress progress output. Defaults to False.
+            data (Any, optional): Additional data for training. Defaults to None.
+            back_ratio (float, optional): Ratio of backward loss. Defaults to 0.
+
+        Returns:
+            Tuple[float, float]: Mean training loss and mean logZ.
+        >>> Example:
+            >>> gfn = YourGFlowNetModel()
+            >>> batch_size = 32
+            >>> scorer = YourScorer()
+            >>> mean_loss, mean_logZ = gfn.train(batch_size, scorer)
+            >>> print(mean_loss, mean_logZ)
+            [0.2, 1.5]
+        '''
         if silent:
             pbar = range(self.train_steps)
         else:
@@ -818,7 +869,31 @@ class GFlowNet_LearnedPb_TB:
         return np.mean(train_loss), np.mean(train_logZ)
 
 
-def tb_mle_learnedpb_loss(ebm_model, gfn, batch_size, back_ratio=0., data=None):
+def tb_mle_learnedpb_loss(ebm_model: nn.Module, 
+                          gfn:Any, 
+                          batch_size: int, 
+                          back_ratio: float = 0., 
+                          data=None) -> Tuple[T.Tensor, T.Tensor, T.Tensor, T.Tensor, T.Tensor]:
+    '''
+    Compute the trajectory-based maximum likelihood estimation loss for the learned policy.
+
+    Args:
+        ebm_model (nn.Module): Energy-based model.
+        gfn (Any): GFlowNet model.
+        batch_size (int): Size of each training batch.
+        back_ratio (float, optional): Ratio of backward loss. Defaults to 0.
+        data (Any, optional): Additional data for training. Defaults to None.
+
+    Returns:
+        Tuple[T.Tensor, T.Tensor, T.Tensor, T.Tensor, T.Tensor]: GFlowNet loss, forward loss, backward loss, MLE loss, and data log probability.
+    >>> Example:
+    >>> ebm_model = YourEBMModel()
+    >>> gfn = YourGFlowNetModel()
+    >>> batch_size = 32
+    >>> gfn_loss, forth_loss, back_loss, mle_loss, data_log_pb = tb_mle_learnedpb_loss(ebm_model, gfn, batch_size)
+    >>> print(gfn_loss, forth_loss, back_loss, mle_loss, data_log_pb)
+        [[0.0, 0.0, 0.0, 0.0, 0.0]]
+    '''
     # traj is from s0 -> sf, sample by current gfn policy
     if back_ratio < 1.:
         if gfn.init_zero:

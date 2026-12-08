@@ -4,7 +4,7 @@ from typing import Dict, List, Tuple
 import torch
 from torch import Tensor
 
-from gflownet import GFNTask, LogScalar, ObjectProperties
+from src.gflownet import GFNTask, LogScalar, ObjectProperties
 from src.gflownet.config import Config, init_empty
 from src.gflownet.envs.seq_building_env import AutoregressiveSeqBuildingContext, SeqBuildingEnv
 from src.gflownet.models.seq_transformer import SeqTransformerGFN

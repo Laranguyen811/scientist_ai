@@ -6,7 +6,7 @@ from rdkit import Chem
 from rdkit.Chem.rdchem import Mol as RDMol
 from torch import Tensor
 
-from gflownet import GFNTask, LogScalar, ObjectProperties
+from src.gflownet import GFNTask, LogScalar, ObjectProperties
 from src.gflownet.config import Config, init_empty
 from src.gflownet.envs.mol_building_env import MolBuildingEnvContext
 from src.gflownet.online_trainer import StandardOnlineTrainer

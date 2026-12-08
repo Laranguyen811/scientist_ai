@@ -9,8 +9,8 @@ import torch
 import torch_geometric.data as gd
 from scipy import special
 
-from gflownet.envs.graph_building_env import ActionIndex, Graph, GraphAction, GraphActionType, GraphBuildingEnvContext
-from gflownet.models import bengio2021flow
+from src.gflownet.envs.graph_building_env import ActionIndex, Graph, GraphAction, GraphActionType, GraphBuildingEnvContext
+from src.gflownet.models import bengio2021flow
 
 
 class FragMolBuildingEnvContext(GraphBuildingEnvContext):
@@ -87,7 +87,7 @@ class FragMolBuildingEnvContext(GraphBuildingEnvContext):
             GraphActionType.RemoveNode,
             GraphActionType.RemoveEdgeAttr,
         ]
-        self.n_counter = NCounter()
+        self.n_counter = src.gflownet.utils.misc.NCounter()
         self.sorted_frags = sorted(list(enumerate(self.frags_mol)), key=lambda x: -x[1].GetNumAtoms())
 
     def ActionIndex_to_GraphAction(self, g: gd.Data, aidx: ActionIndex, fwd: bool = True):

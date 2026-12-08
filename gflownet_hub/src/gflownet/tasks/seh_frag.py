@@ -10,7 +10,7 @@ from torch import Tensor
 from torch.utils.data import Dataset
 from torch_geometric.data import Data
 
-from gflownet import GFNTask, LogScalar, ObjectProperties
+from src.gflownet import GFNTask, LogScalar, ObjectProperties
 from src.gflownet.config import Config, init_empty
 from src.gflownet.envs.frag_mol_env import FragMolBuildingEnvContext, Graph
 from src.gflownet.models import bengio2021flow
