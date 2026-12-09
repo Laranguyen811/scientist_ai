@@ -4,8 +4,24 @@ from torch_geometric.data import Batch, Data
 
 from src.gflownet.envs.graph_building_env import GraphActionCategorical, GraphActionType
 
+# This unit test suite tests various functionalities of the GraphActionCategorical class, including batch handling, slicing, logsoftmax, logsumexp, and gradient computations.
 
 def make_test_cat():
+    '''
+    Creates a test instance of GraphActionCategorical with a predefined batch and raw logits.
+
+    Returns:
+        GraphActionCategorical: The created test instance.
+    >>> Example:
+        >>> cat = make_test_cat()
+        >>> print(cat)
+        GraphActionCategorical(
+          batch=Batch(...)
+          raw_logits=[...]
+          types=[GraphActionType.Stop, GraphActionType.AddNode, GraphActionType.AddEdge]
+          keys=[None, 'x', 'y']
+        )
+    '''
     batch = Batch.from_data_list(
         [
             Data(x=torch.ones((2, 8)), y=torch.ones((1, 8))),
@@ -29,6 +45,13 @@ def make_test_cat():
 
 
 def test_batch():
+    '''
+    Tests the batch attribute of the GraphActionCategorical instance.
+
+    >>> Example:
+        >>> test_batch()
+        AssertionError: Expected batch indices do not match actual batch indices
+    '''
     cat = make_test_cat()
     assert (cat.batch[0] == torch.tensor([0, 1, 2])).all()
     assert (cat.batch[1] == torch.tensor([0, 0, 1, 1, 2, 2])).all()
@@ -36,6 +59,13 @@ def test_batch():
 
 
 def test_slice():
+    '''
+    Tests the slice attribute of the GraphActionCategorical instance.
+
+    >>> Example:
+        >>> test_slice()
+        True
+    '''
     cat = make_test_cat()
     assert (cat.slice[0] == torch.tensor([0, 1, 2, 3])).all()
     assert (cat.slice[1] == torch.tensor([0, 2, 4, 6])).all()
@@ -43,6 +73,13 @@ def test_slice():
 
 
 def test_logsoftmax():
+    '''
+    Tests the logsoftmax method of the GraphActionCategorical instance.
+
+    >>> Example:
+        >>> test_logsoftmax()
+        True
+    '''
     cat = make_test_cat()
     ls = cat.logsoftmax()
     # There are 3 graphs in the batch, so the total probability should be 3
@@ -50,6 +87,13 @@ def test_logsoftmax():
 
 
 def test_logsoftmax_grad():
+    '''
+    Tests the gradient of the logsoftmax method of the GraphActionCategorical instance.
+
+    >>> Example:
+        >>> test_logsoftmax_grad()
+        AssertionError: Gradient check failed
+    '''
     # Purposefully large values to test extremal behaviors
     logits = torch.tensor([[100, 101, -102, 95, 10, 20, 72]]).float()
     logits.requires_grad_(True)
@@ -64,6 +108,13 @@ def test_logsoftmax_grad():
 
 
 def test_logsumexp():
+    '''
+    Tests the logsumexp method of the GraphActionCategorical instance.
+
+    >>> Example:
+        >>> test_logsumexp()
+        True
+    '''
     cat = make_test_cat()
     totals = torch.tensor(
         [
@@ -77,6 +128,13 @@ def test_logsumexp():
 
 
 def test_logsumexp_grad():
+    '''
+    Tests the gradient of the logsumexp method of the GraphActionCategorical instance.
+
+    >>> Example:
+        >>> test_logsumexp_grad()
+        AssertionError: Gradient check failed
+    '''
     # Purposefully large values to test extremal behaviors
     logits = torch.tensor([[100, 101, -102, 95, 10, 20, 72]]).float()
     logits.requires_grad_(True)
@@ -89,6 +147,13 @@ def test_logsumexp_grad():
 
 
 def test_sample():
+    '''
+    Tests the sample method of the GraphActionCategorical instance.
+
+    >>> Example:
+        >>> test_sample()
+        True
+    '''
     # Let's just make sure we can sample and compute logprobs without error
     cat = make_test_cat()
     actions = cat.sample()
@@ -97,6 +162,13 @@ def test_sample():
 
 
 def test_argmax():
+    '''
+    Tests the argmax method of the GraphActionCategorical instance.
+
+    >>> Example:
+        >>> test_argmax()
+        True
+    '''
     cat = make_test_cat()
     # The AddNode logits has the most actions, and each graph has two rows each, so the argmax
     # should be 1,1,3 (1th action, AddNode, 1th row is larger due to arange, 3rd col is largest due
@@ -105,6 +177,13 @@ def test_argmax():
 
 
 def test_log_prob():
+    '''
+    Tests the log_prob method of the GraphActionCategorical instance.
+
+    >>> Example:
+        >>> test_log_prob()
+        AssertionError: Log probability check failed
+    '''
     cat = make_test_cat()
     logprobs = cat.logsoftmax()
     actions = [[0, 0, 0], [2, 0, 2], [1, 1, 3]]
@@ -122,5 +201,12 @@ def test_log_prob():
 
 
 def test_entropy():
+    '''
+    Tests the entropy method of the GraphActionCategorical instance.
+
+    >>> Example:
+        >>> test_entropy()
+        True
+    '''
     cat = make_test_cat()
     cat.entropy()

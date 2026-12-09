@@ -20,8 +20,22 @@ from src.gflownet.envs.graph_building_env import (
 from src.gflownet.envs.mol_building_env import MolBuildingEnvContext
 from src.gflownet.models import bengio2021flow
 
-
+# This unit test suite tests various functionalities of the graph building environment, including state expansion and graph hashing.
 def build_two_node_states(ctx: GraphBuildingEnvContext):
+    '''
+    Builds all possible two-node states for the given graph building environment context.
+
+    Args:
+        ctx (GraphBuildingEnvContext): The context for the graph building environment.
+
+    Returns:
+        dict[int, nx.Graph]: A dictionary mapping state indices to their corresponding two-node graphs.
+    
+    >>> Example:
+        >>> two_node_states = build_two_node_states(ctx)
+        >>> isinstance(two_node_states, dict)
+        True
+    '''
     # TODO: This is actually fairly generic code that will probably be reused by other tests in the future.
     # Having a proper class to handle graph-indexed hash maps would probably be good.
     graph_cache: dict[str, nx.Graph] = {}
@@ -32,7 +46,23 @@ def build_two_node_states(ctx: GraphBuildingEnvContext):
     # some states.
     env = GraphBuildingEnv()
 
-    def g2h(g):
+    def g2h(g: nx.Graph) -> str:
+        '''
+        Computes a unique hash for the given graph `g` that accounts for node and edge attributes.
+        This is used to identify isomorphic graphs and avoid redundant expansions.
+        Args:
+            g (nx.Graph): The graph to hash.
+
+        Returns:
+            str: A unique hash string for the graph.
+        >>> Example:
+            >>> g = nx.Graph()
+            >>> g.add_node(0)
+            >>> g.add_node(1)
+            >>> g.add_edge(0, 1)
+            >>> g2h(g)
+            'some_hash_string'
+        '''
         gc = g.to_directed()
         for e in gc.edges:
             gc.edges[e]["v"] = (
@@ -55,7 +85,23 @@ def build_two_node_states(ctx: GraphBuildingEnvContext):
     mdp_graph.add_node(0)
     graph_by_idx[0] = env.new()
 
-    def expand(s, idx):
+    def expand(s: nx.Graph, idx: int)->None:
+        '''
+        Recursively expands all children of the given state `s` and update the MDP graph.
+
+        Args:
+            s: The current state to expand.
+            idx: The index of the current state in the MDP graph.
+        Returns:
+            None: This function does not return anything.
+        >>> Example:
+            >>> s = nx.Graph()
+            >>> s.add_node(0)
+            >>> s.add_node(1)
+            >>> s.add_edge(0, 1)
+            >>> expand(s, 0)
+            None
+        '''
         # Recursively expand all children of s
         gd = ctx.graph_to_Data(s)
         action_masks = [getattr(gd, gat.mask_name) for gat in ctx.action_type_order]
@@ -83,15 +129,45 @@ def build_two_node_states(ctx: GraphBuildingEnvContext):
 
 
 def get_frag_env_ctx() -> FragMolBuildingEnvContext:
+    '''
+    Gets the context for the fragment-based molecular building environment.
+
+    Returns:
+        FragMolBuildingEnvContext: The context for the fragment-based environment.
+    >>> Example:
+        >>> ctx = get_frag_env_ctx()
+        >>> isinstance(ctx, FragMolBuildingEnvContext)
+        True
+    '''
     return FragMolBuildingEnvContext(max_frags=2, fragments=bengio2021flow.FRAGMENTS[:20])
 
 
 def get_atom_env_ctx() -> MolBuildingEnvContext:
+    '''
+    Gets the context for the atom-based molecular building environment.
+
+    Returns:
+        MolBuildingEnvContext: The context for the atom-based environment.
+    >>> Example:
+        >>> ctx = get_atom_env_ctx()
+        >>> isinstance(ctx, MolBuildingEnvContext)
+        True
+    '''
     return MolBuildingEnvContext(atoms=["C", "N"], expl_H_range=[0], charges=[0], max_nodes=2)
 
 
 @pytest.fixture
-def two_node_states_frags(request):
+def two_node_states_frags(request: pytest.FixtureRequest)-> list[nx.Graph]:
+    '''
+    Gets the two-node states for the fragment-based environment.
+
+    Returns:
+        list[nx.Graph]: A list of two-node states represented as NetworkX graphs.
+    >>> Example:
+        >>> states = two_node_states_frags(request)
+        >>> all(isinstance(s, nx.Graph) for s in states)
+        True
+    '''
     data = request.config.cache.get("frag_env/two_node_states", None)
     if data is None:
         data = build_two_node_states(get_frag_env_ctx())
@@ -103,7 +179,17 @@ def two_node_states_frags(request):
 
 
 @pytest.fixture
-def two_node_states_atoms(request):
+def two_node_states_atoms(request: pytest.FixtureRequest) -> list[nx.Graph]:
+    '''
+    Get the two-node states for the atom-based environment.
+
+    Returns:
+        list[nx.Graph]: A list of two-node states represented as NetworkX graphs.
+    >>> Example:
+        >>> states = two_node_states_atoms(request)
+        >>> all(isinstance(s, nx.Graph) for s in states)
+        True
+    '''
     data = request.config.cache.get("atom_env/two_node_states", None)
     if data is None:
         data = build_two_node_states(get_atom_env_ctx())
@@ -118,6 +204,14 @@ def _test_backwards_action_mask_equivalence(two_node_states: list[nx.Graph], ctx
     """This tests that FragMolBuildingEnvContext implements backwards action masks correctly. It treats
     GraphBuildingEnv.count_backward_transitions as the ground truth and raises an error if there is
     a different number of actions leading to the parents of any state.
+    Args:
+        two_node_states (list[nx.Graph]): A list of two-node states represented as NetworkX graphs.
+        ctx (GraphBuildingEnvContext): The context for the environment.
+    Raises:
+        ValueError: If the number of backward transitions does not match the computed mask sum.
+    >>> Example:
+        >>> _test_backwards_action_mask_equivalence(two_node_states_frags(request), get_frag_env_ctx())
+        ValueError: If the number of backward transitions does not match the computed mask sum.
     """
     env = GraphBuildingEnv()
     for i in range(1, len(two_node_states)):
@@ -138,6 +232,14 @@ def _test_backwards_action_mask_equivalence_ipa(two_node_states: list[nx.Graph],
     a different number of actions leading to the parents of any state.
 
     This test also accounts for idempotent actions.
+    Args:
+        two_node_states (list[nx.Graph]): A list of two-node states represented as NetworkX graphs.
+        ctx (GraphBuildingEnvContext): The context for the environment.
+    Raises:
+        ValueError: If the number of backward transitions does not match the computed mask sum.
+    >>> Example:
+        >>> _test_backwards_action_mask_equivalence_ipa(two_node_states_frags(request), get_frag_env_ctx())
+        ValueError: If the number of backward transitions does not match the computed mask sum.
     """
     env = GraphBuildingEnv()
     cfg = Config()
@@ -170,23 +272,70 @@ def _test_backwards_action_mask_equivalence_ipa(two_node_states: list[nx.Graph],
             raise ValueError()
 
 
-def test_backwards_action_mask_equivalence_frag(two_node_states_frags):
+def test_backwards_action_mask_equivalence_frag(two_node_states_frags: list[nx.Graph]):
+    '''
+    Tests that the backward action mask equivalence holds for fragment-based two-node states.
+
+    Args:
+        two_node_states_frags (list[nx.Graph]): A list of two-node states represented as NetworkX graphs.
+    >>> Example:
+        >>> two_node_states_frags = get_two_node_states_frag()
+        >>> test_backwards_action_mask_equivalence_frag(two_node_states_frags)
+        True
+    '''
     _test_backwards_action_mask_equivalence(two_node_states_frags, get_frag_env_ctx())
 
 
-def test_backwards_action_mask_equivalence_ipa_frag(two_node_states_frags):
+def test_backwards_action_mask_equivalence_ipa_frag(two_node_states_frags: list[nx.Graph]):
+    '''
+    Tests that the backward action mask equivalence holds for fragment-based two-node states using the IPA method.
+
+    Args:
+        two_node_states_frags (list[nx.Graph]): A list of two-node states represented as NetworkX graphs.
+    >>> Example:
+        >>> two_node_states_frags = get_two_node_states_frag()
+        >>> test_backwards_action_mask_equivalence_ipa_frag(two_node_states_frags)
+        True
+    '''
     _test_backwards_action_mask_equivalence_ipa(two_node_states_frags, get_frag_env_ctx())
 
 
-def test_backwards_action_mask_equivalence_atom(two_node_states_atoms):
+def test_backwards_action_mask_equivalence_atom(two_node_states_atoms: list[nx.Graph]):
+    '''
+    Tests that the backward action mask equivalence holds for atom-based two-node states.
+
+    Args:
+        two_node_states_atoms (list[nx.Graph]): A list of two-node states represented as NetworkX graphs.
+    >>> Example:
+        >>> two_node_states_atoms = get_two_node_states_atom()
+        >>> test_backwards_action_mask_equivalence_atom(two_node_states_atoms)
+        True
+    '''
     _test_backwards_action_mask_equivalence(two_node_states_atoms, get_atom_env_ctx())
 
 
-def test_backwards_action_mask_equivalence_ipa_atom(two_node_states_atoms):
+def test_backwards_action_mask_equivalence_ipa_atom(two_node_states_atoms: list[nx.Graph]):
+    '''
+    Tests that the backward action mask equivalence holds for atom-based two-node states using the IPA method.
+
+    Args:
+        two_node_states_atoms (list[nx.Graph]): A list of two-node states represented as NetworkX graphs.
+    >>> Example:
+        >>> two_node_states_atoms = get_two_node_states_atom()
+        >>> test_backwards_action_mask_equivalence_ipa_atom(two_node_states_atoms)
+        True
+    '''
     _test_backwards_action_mask_equivalence_ipa(two_node_states_atoms, get_atom_env_ctx())
 
 
 def test_atom_backwards_mask_disallows_removing_attributed_edges():
+    '''
+    Tests that the atom-based backward mask disallows removing attributed edges.
+    >>> Example:
+        >>> test_atom_backwards_mask_disallows_removing_attributed_edges()
+        AssertError: Cannot remove attributed edge
+
+    '''
     ctx = MolBuildingEnvContext(atoms=["C"], expl_H_range=[0], charges=[0], max_nodes=3)
     env = GraphBuildingEnv()
     g = Graph()

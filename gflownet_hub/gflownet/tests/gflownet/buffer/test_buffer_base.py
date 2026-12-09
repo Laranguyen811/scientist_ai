@@ -21,9 +21,17 @@ from gflownet.utils.common import tbool, tfloat, tlong
 # Skip all Buffer tests until they get updated
 # pytest.skip(allow_module_level=True)
 
-
+# This unit test suite tests the BaseBuffer class, including initialization with different data types (grid, uniform, pkl, csv) and replay functionality.
 @pytest.fixture
 def grid():
+    '''
+    Provides a 2-dimensional grid environment for testing.
+    Returns:
+        Grid: A 2D grid environment with length 3.
+    >>> Example:
+        >>> grid()
+        Grid(n_dim=2, length=3)
+    '''
     return Grid(n_dim=2, length=3)
 
 
